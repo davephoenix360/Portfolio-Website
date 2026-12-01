@@ -8,6 +8,7 @@ import HeroTerminal from '../components/HeroTerminal';
 import Panel from '../components/Panel';
 import LanguageMarquee from '../components/LanguageMarquee';
 import AnimeMarquee from '../components/AnimeMarquee';
+import useIsCompact from '../hooks/useIsCompact';
 
 /* ============================================================
    Home — a single scrolling shell.
@@ -22,6 +23,7 @@ import AnimeMarquee from '../components/AnimeMarquee';
    ============================================================ */
 const Hero: React.FC = () => {
   const reducedMotion = useReducedMotion();
+  const isCompact = useIsCompact();
 
   return (
     <section id="top" className="section-shell gap-10 pb-16 pt-10 sm:pt-16">
@@ -34,9 +36,9 @@ const Hero: React.FC = () => {
             transition={{ duration: 0.4 }}
             className="flex flex-wrap items-center gap-2"
           >
-            <span className="inline-flex items-center gap-2 rounded-md border border-accent/40 bg-accent/5 px-3 py-1.5 font-mono text-[10px] uppercase tracking-wide2 text-accent">
+            <span className="inline-flex items-center gap-2 rounded-md border border-accent/40 bg-accent/5 px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wide2 text-accent sm:px-3">
               <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
-              {profile.availability}
+              {isCompact ? 'Open to work · May 2027' : profile.availability}
             </span>
             <span className="font-mono text-[10px] uppercase tracking-wide2 text-textMuted">
               {profile.location}
@@ -56,38 +58,69 @@ const Hero: React.FC = () => {
                 Charles-Daniel
               </span>
             </h1>
+            {/* The `$ whoami --role` framing is desktop flavour — on a
+                phone the shell below already prints the role, so the
+                space goes to the name instead. */}
             <div className="mt-3 font-mono text-sm text-textMuted">
-              <span className="text-accent">$</span> whoami --role
-              <br />
-              <span className="text-text">
-                {profile.role}
-              </span>
+              {isCompact ? (
+                <span className="text-text">{profile.role}</span>
+              ) : (
+                <>
+                  <span className="text-accent">$</span> whoami --role
+                  <br />
+                  <span className="text-text">{profile.role}</span>
+                </>
+              )}
             </div>
             <div className="accent-rule" />
           </motion.div>
 
-          <motion.p
-            initial={reducedMotion ? false : { opacity: 0, y: 10 }}
-            animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.12 }}
-            className="max-w-xl text-sm leading-relaxed text-textMuted sm:text-base"
-          >
-            {profile.pitch}
-          </motion.p>
+          {/* The pitch is long-form prose. On a phone it becomes a
+              disclosure so the hero fits on one screen — the full
+              text is one tap away instead of three screens of scroll. */}
+          {isCompact ? (
+            <details className="group rounded-lg border border-border bg-surface/40">
+              <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-mono text-[11px] uppercase tracking-wide2 text-accent">
+                <span>read the pitch</span>
+                <span
+                  aria-hidden
+                  className="text-textSubtle transition-transform group-open:rotate-90"
+                >
+                  ▸
+                </span>
+              </summary>
+              <p className="border-t border-border px-4 py-3 text-sm leading-relaxed text-textMuted">
+                {profile.pitch}
+              </p>
+            </details>
+          ) : (
+            <motion.p
+              initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+              animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.12 }}
+              className="max-w-xl text-sm leading-relaxed text-textMuted sm:text-base"
+            >
+              {profile.pitch}
+            </motion.p>
+          )}
 
-          <motion.div
-            initial={reducedMotion ? false : { opacity: 0, y: 10 }}
-            animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.18 }}
-            className="flex flex-wrap items-center gap-3"
-          >
-            <a href="#projects" className="btn-primary">
-              ls ./projects
-            </a>
-            <a href="#contact" className="btn-ghost">
-              contact
-            </a>
-          </motion.div>
+          {/* On a phone the command board below carries "projects" and
+              "contact", so the CTA row would just be a duplicate. */}
+          {!isCompact && (
+            <motion.div
+              initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+              animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.18 }}
+              className="flex flex-wrap items-center gap-3"
+            >
+              <a href="#projects" className="btn-primary">
+                ls ./projects
+              </a>
+              <a href="#contact" className="btn-ghost">
+                contact
+              </a>
+            </motion.div>
+          )}
         </div>
 
         {/* The live shell */}
@@ -97,16 +130,18 @@ const Hero: React.FC = () => {
           transition={{ duration: 0.5, delay: 0.1 }}
         >
           <HeroTerminal />
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="font-mono text-[10px] uppercase tracking-wide2 text-textSubtle">
-              try:
-            </span>
-            {['help', 'ls', 'cat nexstepper', 'whoami', 'contact'].map((c) => (
-              <span key={c} className="cmd-chip">
-                {c}
+          {!isCompact && (
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <span className="font-mono text-[10px] uppercase tracking-wide2 text-textSubtle">
+                try:
               </span>
-            ))}
-          </div>
+              {['help', 'ls', 'cat nexstepper', 'whoami', 'contact'].map((c) => (
+                <span key={c} className="cmd-chip">
+                  {c}
+                </span>
+              ))}
+            </div>
+          )}
         </motion.div>
       </div>
     </section>
@@ -118,6 +153,7 @@ const Hero: React.FC = () => {
    ============================================================ */
 const About: React.FC = () => {
   const reducedMotion = useReducedMotion();
+  const isCompact = useIsCompact();
 
   return (
     <motion.section
@@ -127,17 +163,39 @@ const About: React.FC = () => {
       viewport={{ once: true, amount: 0.05 }}
       transition={{ duration: 0.4 }}
     >
-      <Panel path="~/about" command="cat about.txt">
+      <Panel id="about" path="~/about" command="cat about.txt">
         <div className="grid gap-8 lg:grid-cols-[1.35fr_1fr]">
           <div className="space-y-5">
             <h2 className="section-title">Backend, systems, and the boring parts that matter.</h2>
             <div className="accent-rule" />
             <p className="text-sm leading-relaxed text-accentSoft">{profile.aboutShort}</p>
-            <div className="space-y-4 text-sm leading-relaxed text-textMuted">
-              {profile.aboutLong.split('\n\n').map((para, i) => (
-                <p key={i}>{para}</p>
-              ))}
-            </div>
+
+            {/* The long-form version is a wall of prose on a phone —
+                it collapses to a tap. */}
+            {isCompact ? (
+              <details className="group rounded-lg border border-border bg-surface/40">
+                <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-mono text-[11px] uppercase tracking-wide2 text-accent">
+                  <span>read the full story</span>
+                  <span
+                    aria-hidden
+                    className="text-textSubtle transition-transform group-open:rotate-90"
+                  >
+                    ▸
+                  </span>
+                </summary>
+                <div className="space-y-4 border-t border-border px-4 py-4 text-sm leading-relaxed text-textMuted">
+                  {profile.aboutLong.split('\n\n').map((para, i) => (
+                    <p key={i}>{para}</p>
+                  ))}
+                </div>
+              </details>
+            ) : (
+              <div className="space-y-4 text-sm leading-relaxed text-textMuted">
+                {profile.aboutLong.split('\n\n').map((para, i) => (
+                  <p key={i}>{para}</p>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Now */}
@@ -165,6 +223,7 @@ const About: React.FC = () => {
    ============================================================ */
 const Projects: React.FC = () => {
   const reducedMotion = useReducedMotion();
+  const isCompact = useIsCompact();
 
   return (
     <motion.section
@@ -174,7 +233,7 @@ const Projects: React.FC = () => {
       viewport={{ once: true, amount: 0.05 }}
       transition={{ duration: 0.4 }}
     >
-      <Panel path="~/projects" command={`ls -la · ${projects.length} entries`}>
+      <Panel id="projects" path="~/projects" command={`ls -la · ${projects.length} entries`}>
         <div className="mb-6">
           <h2 className="section-title">Things I built and shipped.</h2>
           <div className="accent-rule" />
@@ -211,15 +270,42 @@ const Projects: React.FC = () => {
                 </div>
               </div>
 
+              {/* On a phone the detail bullets collapse behind a tap.
+                  Nine projects x three bullets each is a lot of scroll
+                  before the reader reaches the next section. */}
               {project.whatIDid && project.whatIDid.length > 0 && (
-                <ul className="space-y-1.5 text-[13px] text-text">
-                  {project.whatIDid.map((item, idx) => (
-                    <li key={idx} className="flex gap-2">
-                      <span className="text-accent">▸</span>
-                      <span className="leading-relaxed">{item}</span>
-                    </li>
-                  ))}
-                </ul>
+                <>
+                  {isCompact ? (
+                    <details className="group/details">
+                      <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-2 font-mono text-[11px] uppercase tracking-wide2 text-accent">
+                        <span
+                          aria-hidden
+                          className="transition-transform group-open/details:rotate-90"
+                        >
+                          ▸
+                        </span>
+                        what i did
+                      </summary>
+                      <ul className="space-y-1.5 border-t border-border pt-3 text-[13px] text-text">
+                        {project.whatIDid.map((item, idx) => (
+                          <li key={idx} className="flex gap-2">
+                            <span className="text-accent">▸</span>
+                            <span className="leading-relaxed">{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  ) : (
+                    <ul className="space-y-1.5 text-[13px] text-text">
+                      {project.whatIDid.map((item, idx) => (
+                        <li key={idx} className="flex gap-2">
+                          <span className="text-accent">▸</span>
+                          <span className="leading-relaxed">{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </>
               )}
 
               <div className="flex flex-wrap items-center gap-1.5">
@@ -258,6 +344,7 @@ const Projects: React.FC = () => {
    ============================================================ */
 const Experience: React.FC = () => {
   const reducedMotion = useReducedMotion();
+  const isCompact = useIsCompact();
 
   return (
     <motion.section
@@ -267,7 +354,11 @@ const Experience: React.FC = () => {
       viewport={{ once: true, amount: 0.05 }}
       transition={{ duration: 0.4 }}
     >
-      <Panel path="~/experience" command={`git log --author=diepreye · ${experiences.length} commits`}>
+      <Panel
+        id="experience"
+        path="~/experience"
+        command={`git log --author=diepreye · ${experiences.length} commits`}
+      >
         <div className="mb-6">
           <h2 className="section-title">Where I&apos;ve worked.</h2>
           <div className="accent-rule" />
@@ -304,15 +395,41 @@ const Experience: React.FC = () => {
 
               <p className="mt-2 text-sm leading-relaxed text-textMuted">{exp.summary}</p>
 
+              {/* On a phone the highlights collapse — some roles carry
+                  five long bullets, which would bury every other role. */}
               {exp.highlights.length > 0 && (
-                <ul className="mt-3 space-y-1.5 text-[13px] leading-relaxed text-text">
-                  {exp.highlights.map((h, idx) => (
-                    <li key={idx} className="flex gap-2">
-                      <span className="text-accent">▸</span>
-                      <span>{h}</span>
-                    </li>
-                  ))}
-                </ul>
+                <>
+                  {isCompact ? (
+                    <details className="group/details">
+                      <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-2 font-mono text-[11px] uppercase tracking-wide2 text-accent">
+                        <span
+                          aria-hidden
+                          className="transition-transform group-open/details:rotate-90"
+                        >
+                          ▸
+                        </span>
+                        {exp.highlights.length} highlights
+                      </summary>
+                      <ul className="space-y-1.5 border-t border-border pt-3 text-[13px] leading-relaxed text-text">
+                        {exp.highlights.map((h, idx) => (
+                          <li key={idx} className="flex gap-2">
+                            <span className="text-accent">▸</span>
+                            <span>{h}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  ) : (
+                    <ul className="mt-3 space-y-1.5 text-[13px] leading-relaxed text-text">
+                      {exp.highlights.map((h, idx) => (
+                        <li key={idx} className="flex gap-2">
+                          <span className="text-accent">▸</span>
+                          <span>{h}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </>
               )}
 
               {exp.stack && exp.stack.length > 0 && (
@@ -346,7 +463,7 @@ const Stack: React.FC = () => {
       viewport={{ once: true, amount: 0.05 }}
       transition={{ duration: 0.4 }}
     >
-      <Panel path="~/stack" command="cat skills.txt">
+      <Panel id="stack" path="~/stack" command="cat skills.txt">
         <div className="mb-6">
           <h2 className="section-title">The tools I reach for.</h2>
           <div className="accent-rule" />
@@ -403,7 +520,7 @@ const Repos: React.FC = () => {
       viewport={{ once: true, amount: 0.05 }}
       transition={{ duration: 0.4 }}
     >
-      <Panel path="~/github" command="gh repo list --limit 12">
+      <Panel id="github" path="~/github" command="gh repo list --limit 12">
         <div className="mb-6">
           <h2 className="section-title">Public repositories.</h2>
           <div className="accent-rule" />
@@ -426,15 +543,19 @@ const Repos: React.FC = () => {
                 href={repo.href}
                 target="_blank"
                 rel="noreferrer"
-                className="group flex flex-wrap items-baseline gap-x-3 gap-y-1 px-1 py-3 transition hover:bg-accent/5"
+                className="group flex flex-col gap-0.5 px-1 py-3 transition hover:bg-accent/5 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-3 sm:gap-y-1"
               >
-                <span className="font-mono text-[13px] text-accent group-hover:text-accentSoft">
-                  {repo.name}
+                <span className="flex items-baseline gap-2">
+                  <span className="font-mono text-[13px] text-accent group-hover:text-accentSoft">
+                    {repo.name}
+                  </span>
+                  <span className="font-mono text-[10px] uppercase tracking-wide2 text-textSubtle">
+                    {repo.lang}
+                  </span>
                 </span>
-                <span className="font-mono text-[10px] uppercase tracking-wide2 text-textSubtle">
-                  {repo.lang}
+                <span className="font-mono text-[11px] leading-relaxed text-textMuted">
+                  {repo.note}
                 </span>
-                <span className="font-mono text-[11px] text-textMuted">{repo.note}</span>
                 <span
                   className="ml-auto hidden font-mono text-[11px] text-textSubtle transition group-hover:text-accent sm:inline"
                   aria-hidden
@@ -465,7 +586,7 @@ const OffDuty: React.FC = () => {
       viewport={{ once: true, amount: 0.05 }}
       transition={{ duration: 0.4 }}
     >
-      <Panel path="~/watching" command="ls ./animes --watched">
+      <Panel id="watching" path="~/watching" command="ls ./animes --watched">
         <div className="mb-2">
           <h2 className="section-title">Off-duty.</h2>
           <div className="accent-rule" />
@@ -503,7 +624,7 @@ const Contact: React.FC = () => {
       viewport={{ once: true, amount: 0.05 }}
       transition={{ duration: 0.4 }}
     >
-      <Panel path="~/contact" command="ping diepreye@dev">
+      <Panel id="contact" path="~/contact" command="ping diepreye@dev">
         <div className="grid gap-8 lg:grid-cols-[1.05fr_1fr]">
           <div>
             <h2 className="section-title">
@@ -552,7 +673,7 @@ const Contact: React.FC = () => {
               <span>// request.log</span>
               <span className="text-accent">2XX OK</span>
             </div>
-            <pre className="overflow-x-auto px-4 py-4 font-mono text-[12px] leading-relaxed text-text">{`GET /full-time-role
+            <pre className="overflow-x-auto px-4 py-4 font-mono text-[10px] leading-relaxed text-text sm:text-[12px]">{`GET /full-time-role
 → 200 OK
 → starts: May 2027
 → stack: C#/.NET, TypeScript, React
@@ -590,7 +711,7 @@ const Credentials: React.FC = () => {
       viewport={{ once: true, amount: 0.05 }}
       transition={{ duration: 0.4 }}
     >
-      <Panel path="~/credentials" command="cat honors.txt">
+      <Panel id="credentials" path="~/credentials" command="cat honors.txt">
         <div className="mb-6">
           <h2 className="section-title">Credentials and awards.</h2>
           <div className="accent-rule" />

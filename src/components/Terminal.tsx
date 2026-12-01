@@ -138,11 +138,14 @@ const Terminal: React.FC = () => {
 
   return (
     <>
-      {/* Floating launcher — docked bottom-right */}
+      {/* Floating launcher — docked bottom-right.
+          Hidden below lg: on touch-first widths the hero shell
+          already offers a command board, and a floating button
+          would sit on top of it. */}
       <button
         onClick={() => setOpen((o) => !o)}
         aria-label={open ? 'Close terminal' : 'Open terminal'}
-        className={`fixed bottom-4 right-4 z-40 inline-flex items-center gap-2 rounded-md border border-accent/40 bg-bg/90 px-3.5 py-2.5 font-mono text-xs uppercase tracking-wide2 text-accent shadow-accentGlow backdrop-blur transition-[border-color,background-color,box-shadow] duration-200 hover:border-accent hover:bg-surface ${
+        className={`fixed bottom-4 right-4 z-40 hidden items-center gap-2 rounded-md border border-accent/40 bg-bg/90 px-3.5 py-2.5 font-mono text-xs uppercase tracking-wide2 text-accent shadow-accentGlow backdrop-blur transition-[border-color,background-color,box-shadow] duration-200 hover:border-accent hover:bg-surface lg:inline-flex ${
           open ? 'border-accent bg-surface' : ''
         }`}
       >

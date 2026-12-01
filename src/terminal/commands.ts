@@ -45,7 +45,41 @@ export const SECTIONS: Section[] = [
   { id: 'projects', path: '~/projects', label: 'projects' },
   { id: 'experience', path: '~/experience', label: 'experience' },
   { id: 'stack', path: '~/stack', label: 'stack' },
+  { id: 'github', path: '~/github', label: 'github' },
+  { id: 'credentials', path: '~/credentials', label: 'credentials' },
   { id: 'contact', path: '~/contact', label: 'contact' },
+];
+
+export type QuickCommand = {
+  /** The command that runs. */
+  cmd: string;
+  /** Label on the button. */
+  label: string;
+  /** One-line explanation for the button's tooltip / aria-label. */
+  desc: string;
+};
+
+/**
+ * The curated set of commands offered as tappable buttons.
+ *
+ * On a phone, typing into a shell is a chore — you get a keyboard
+ * covering half the screen and no way to discover what is available.
+ * So on small viewports the shell shows these instead of (or alongside)
+ * the raw prompt, and each one runs a real command.
+ *
+ * These are the commands that actually answer "who is this person?"
+ * for someone who lands on a phone: what they built, where they've
+ * worked, what they use, and how to reach them.
+ */
+export const QUICK_COMMANDS: QuickCommand[] = [
+  { cmd: 'whoami', label: 'whoami', desc: 'who is running this' },
+  { cmd: 'projects', label: 'projects', desc: 'shipped work' },
+  { cmd: 'experience', label: 'experience', desc: 'work history' },
+  { cmd: 'skills', label: 'skills', desc: 'the toolchain' },
+  { cmd: 'repos', label: 'repos', desc: 'public repositories' },
+  { cmd: 'contact', label: 'contact', desc: 'how to reach me' },
+  { cmd: 'cat nexstepper', label: 'cat nexstepper', desc: 'the flagship build' },
+  { cmd: 'neofetch', label: 'neofetch', desc: 'system info' },
 ];
 
 export const HELP: { cmd: string; desc: string }[] = [
@@ -411,8 +445,25 @@ export function runCommand(raw: string, ctx: TerminalContext): TermLine[] {
   return out;
 }
 
-/** The boot sequence printed when a shell first opens. */
-export function bootLines(): TermLine[] {
+/**
+ * The boot sequence printed when a shell first opens.
+ *
+ * `compact` is the mobile variant: it drops the mount log and the
+ * banner, because on a phone the shell is only a launcher for the
+ * command board below it — the reader needs the identity line, not
+ * a scrollback of fake setup.
+ */
+export function bootLines(compact = false): TermLine[] {
+  if (compact) {
+    return [
+      { kind: 'ok', text: `  ${profile.name}` },
+      { kind: 'echo', text: `  ${profile.role}` },
+      { kind: 'dim', text: '' },
+      { kind: 'dim', text: '  pick a command below to explore.' },
+      { kind: 'dim', text: '' },
+    ];
+  }
+
   return [
     { kind: 'dim', text: '  last login: Mon Dec  1 09:14:22 2026 from 24.19.42.7' },
     { kind: 'dim', text: '  loading profile ....................... done' },

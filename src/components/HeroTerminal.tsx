@@ -8,6 +8,8 @@ import {
 } from '../terminal/commands';
 import { profile } from '../data/profile';
 import TerminalInput from './TerminalInput';
+import CommandBoard from './CommandBoard';
+import useIsCompact from '../hooks/useIsCompact';
 
 /* ============================================================
    HeroTerminal — the live shell that opens the page.
@@ -44,6 +46,7 @@ const PROMPT = 'diepreyecd@dev';
 
 const HeroTerminal: React.FC<Props> = ({ className = '', onOpenUrl }) => {
   const reducedMotion = useReducedMotion();
+  const isCompact = useIsCompact();
   const [lines, setLines] = useState<TermLine[]>([]);
   const [input, setInput] = useState('');
   const [cmdHistory, setCmdHistory] = useState<string[]>([]);
@@ -53,13 +56,16 @@ const HeroTerminal: React.FC<Props> = ({ className = '', onOpenUrl }) => {
 
   /* --- Boot sequence: reveal lines one at a time ---------------- */
   useEffect(() => {
-    const boot = bootLines();
+    const boot = bootLines(isCompact);
     if (reducedMotion) {
       setLines(boot);
       setBooting(false);
       return;
     }
     let i = 0;
+    // Mobile boots faster — the shell is a launcher there, not a
+    // showpiece, and a slow reveal just delays the command board.
+    const step = isCompact ? 45 : 110;
     const id = setInterval(() => {
       setLines(boot.slice(0, i + 1));
       i += 1;
@@ -67,9 +73,9 @@ const HeroTerminal: React.FC<Props> = ({ className = '', onOpenUrl }) => {
         clearInterval(id);
         setBooting(false);
       }
-    }, 110);
+    }, step);
     return () => clearInterval(id);
-  }, [reducedMotion]);
+  }, [reducedMotion, isCompact]);
 
   /* --- Keep the view pinned to the newest output ---------------- */
   useEffect(() => {
@@ -164,7 +170,11 @@ const HeroTerminal: React.FC<Props> = ({ className = '', onOpenUrl }) => {
       {/* Output */}
       <div
         ref={scrollRef}
-        className="h-[320px] overflow-y-auto px-4 py-3 font-mono text-[12.5px] leading-relaxed sm:h-[380px] sm:text-[13px]"
+        className={`overflow-y-auto px-4 py-3 font-mono leading-relaxed ${
+          isCompact
+            ? 'max-h-[240px] min-h-[104px] text-[12px]'
+            : 'h-[320px] text-[12.5px] sm:h-[380px] sm:text-[13px]'
+        }`}
       >
         {lines.map((line, i) => (
           <div
@@ -179,32 +189,47 @@ const HeroTerminal: React.FC<Props> = ({ className = '', onOpenUrl }) => {
           </div>
         ))}
 
-        {/* Live prompt */}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            submit(input);
+        {/* Live prompt — desktop and tablet only. On a phone the
+            command board below replaces it. */}
+        {!isCompact && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              submit(input);
+              setInput('');
+            }}
+            className="mt-1 flex items-center gap-2"
+          >
+            <label htmlFor="hero-term-input" className="shrink-0 text-accent">
+              {PROMPT}:~$
+            </label>
+            <div className="tty-prompt min-w-0 flex-1">
+              <TerminalInput
+                id="hero-term-input"
+                value={input}
+                onChange={setInput}
+                onKeyDown={onKeyDown}
+                disabled={booting}
+                ariaLabel="Terminal command input"
+                placeholder={booting ? '' : 'type a command…'}
+                textClassName="font-mono text-[12.5px] leading-relaxed sm:text-[13px]"
+              />
+            </div>
+          </form>
+        )}
+      </div>
+
+      {/* On a phone the shell is driven by tappable commands rather
+          than a keyboard. */}
+      {isCompact && (
+        <CommandBoard
+          onRun={(cmd) => {
+            submit(cmd);
             setInput('');
           }}
-          className="mt-1 flex items-center gap-2"
-        >
-          <label htmlFor="hero-term-input" className="shrink-0 text-accent">
-            {PROMPT}:~$
-          </label>
-          <div className="tty-prompt min-w-0 flex-1">
-            <TerminalInput
-              id="hero-term-input"
-              value={input}
-              onChange={setInput}
-              onKeyDown={onKeyDown}
-              disabled={booting}
-              ariaLabel="Terminal command input"
-              placeholder={booting ? '' : 'type a command…'}
-              textClassName="font-mono text-[12.5px] leading-relaxed sm:text-[13px]"
-            />
-          </div>
-        </form>
-      </div>
+          onNavigate={navigate}
+        />
+      )}
     </div>
   );
 };

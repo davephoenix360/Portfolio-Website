@@ -46,10 +46,13 @@ portfolio-website/
     │   └── animes.ts          # Anime marquee entries
     ├── terminal/
     │   └── commands.ts        # Shell command engine — pure, no React
+    ├── hooks/
+    │   └── useIsCompact.ts    # <768px = the compact/mobile experience
     ├── components/
     │   ├── HeroTerminal.tsx   # The live shell in the hero
-    │   ├── Terminal.tsx       # Floating shell modal
+    │   ├── Terminal.tsx       # Floating shell modal (desktop only)
     │   ├── TerminalInput.tsx  # Prompt line (real block caret)
+    │   ├── CommandBoard.tsx   # Tappable commands (compact widths)
     │   ├── Panel.tsx          # Terminal-window chrome for sections
     │   ├── Navbar.tsx         # Path-bar nav + mobile sheet
     │   ├── TTYBar.tsx         # Top status strip
@@ -77,7 +80,7 @@ portfolio-website/
 - Use Tailwind utility classes — keep CSS-in-JS / inline styles minimal
 - Put page-specific data in `src/data/` (single source of truth)
 - Use Framer Motion for animations (already a dep)
-- Add new content sections in `src/pages/Home.tsx`, wrapped in `<Panel path="~/x" command="...">`
+- Add new content sections in `src/pages/Home.tsx`, wrapped in `<Panel path="~/x" command="...">` — and give the `Panel` an `id`, or the nav links and the shell's `cd` will not find it
 - Respect `prefers-reduced-motion` for anything that animates
 - Test Lighthouse score locally before committing
 - Verify **0px horizontal overflow** and **≥32px tap targets** at 375/390/412px before committing
@@ -91,6 +94,30 @@ portfolio-website/
 - Don't add a router — this is a single-page anchor-scroll site
 - Don't bump major React/Vite versions without a clean test pass
 - Don't fake the terminal caret — the block caret is the browser's real caret via `caret-shape: block`
+
+## The Compact (Mobile) Experience
+
+Below 768px the site is a **different interface**, not a squeezed desktop one.
+`src/hooks/useIsCompact.ts` is the switch — it drives the layout differences.
+
+- **The shell is a command board, not a prompt.** Typing a shell command on a
+  phone means an on-screen keyboard over half the screen and no way to
+  discover what is available. Below 768px the hero shows `CommandBoard` —
+  tappable buttons that run real commands (`whoami`, `projects`,
+  `experience`, `skills`, `repos`, `contact`, `cat nexstepper`, `neofetch`)
+  through the same engine, and also jump to the matching section.
+- **Long content collapses.** The pitch, the full About prose, each project's
+  "what I did" bullets, and each role's highlights sit behind a `<details>`
+  disclosure. Nine projects × three bullets is a lot of scroll before the
+  reader reaches the next section.
+- **Duplicated chrome is dropped.** The CTA row and the floating shell button
+  are redundant on touch widths — the command board already carries
+  "projects" and "contact", and a floating button lands on top of it.
+- **Density tightens.** Section gaps, panel padding and the boot sequence
+  all shrink. `bootLines(true)` is the compact boot — no mount log, no banner.
+
+**Apply when:** adding a section or component — decide what it looks like
+below 768px, not just above it.
 
 ## Commands
 
@@ -149,6 +176,8 @@ npx tsc -b
 - Full redesign to a terminal-first, phosphor-green single page. Live shell in the hero, every section as a terminal panel.
 - Content refreshed from LinkedIn + GitHub (real metrics: 23%→46% coverage, 1010ms→400ms query, 42 tables/4 procedures/9 views removed).
 - Removed the Spotify music player and the fun-facts/emoji blocks.
+- Compact (sub-768px) experience: tappable command board instead of a typed prompt, collapsed long-form content, tighter density.
+- Fixed: sections had no `id`, so every nav anchor and the shell's `cd` silently did nothing.
 - Verified: 0px horizontal overflow and no sub-32px tap targets at 375 / 390 / 412 / 768 / 1280px.
 - Live at `https://diepreyecd.dev/`
 

@@ -25,8 +25,10 @@
 
 html {
   scroll-behavior: smooth;
-  /* Sticky TTY bar + sticky nav = 28 + 52px */
-  scroll-padding-top: 96px;
+  /* Sticky TTY bar (26px) + sticky nav (52px) = 78px of chrome.
+     Anchor jumps must clear both, or the panel header lands
+     underneath the nav. */
+  scroll-padding-top: 92px;
 }
 
 body {
@@ -60,6 +62,17 @@ h3,
   @apply mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-16 sm:px-6 lg:px-8;
 }
 
+/* Mobile and small tablets get a tighter rhythm — the same content
+   in a narrower column needs less breathing room, and vertical space
+   on a phone is the scarcest resource on the page. */
+@media (max-width: 767px) {
+  .section-shell {
+    gap: 2.5rem;
+    padding-top: 2.75rem;
+    padding-bottom: 2.75rem;
+  }
+}
+
 .card-surface {
   @apply rounded-lg border border-border bg-surface/60 p-6;
 }
@@ -70,7 +83,7 @@ h3,
 }
 
 .section-title {
-  @apply font-display text-2xl font-bold text-text sm:text-3xl;
+  @apply font-display text-xl font-bold text-text sm:text-2xl lg:text-3xl;
 }
 
 .section-subtitle {
@@ -339,6 +352,12 @@ a:focus-visible {
 
 .panel-body {
   @apply p-6;
+}
+
+@media (max-width: 767px) {
+  .panel-body {
+    padding: 1.125rem;
+  }
 }
 
 /* The little window dots on a panel header */

@@ -2,406 +2,564 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { profile } from '../data/profile';
 import { projects } from '../data/projects';
 import { experiences } from '../data/experience';
+import { skillGroups } from '../data/skills';
+import { repos } from '../data/repos';
+import HeroTerminal from '../components/HeroTerminal';
+import Panel from '../components/Panel';
 import LanguageMarquee from '../components/LanguageMarquee';
 import AnimeMarquee from '../components/AnimeMarquee';
 
 /* ============================================================
-   Hero — name, pitch, CTAs. Minimal, single screen.
+   Home — a single scrolling shell.
+
+   Every section is a terminal panel with a path in its title
+   bar. The hero is a live shell you can type into. The rest is
+   command output: `ls`, `cat`, `git log`, `top`.
+   ============================================================ */
+
+/* ============================================================
+   Hero — identity block + the live shell.
    ============================================================ */
 const Hero: React.FC = () => {
   const reducedMotion = useReducedMotion();
+
   return (
-    <section
-      id="top"
-      className="section-shell gap-6 pb-20 pt-12 sm:pt-20"
-    >
-      <motion.div
-        initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-        animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="flex flex-wrap items-center gap-2"
-      >
-        <span className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/5 px-3 py-1.5 font-mono text-[10px] uppercase tracking-wide2 text-gold">
-          <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-gold" />
-          {profile.availability}
-        </span>
-        <span className="font-mono text-[10px] uppercase tracking-wide2 text-textMuted">
-          {profile.location}
-        </span>
-      </motion.div>
+    <section id="top" className="section-shell gap-10 pb-16 pt-10 sm:pt-16">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-10">
+        {/* Identity */}
+        <div className="flex min-w-0 flex-col justify-center gap-5">
+          <motion.div
+            initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+            animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+            transition={{ duration: 0.4 }}
+            className="flex flex-wrap items-center gap-2"
+          >
+            <span className="inline-flex items-center gap-2 rounded-md border border-accent/40 bg-accent/5 px-3 py-1.5 font-mono text-[10px] uppercase tracking-wide2 text-accent">
+              <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
+              {profile.availability}
+            </span>
+            <span className="font-mono text-[10px] uppercase tracking-wide2 text-textMuted">
+              {profile.location}
+            </span>
+          </motion.div>
 
-      <motion.h1
-        initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-        animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.1 }}
-        className="font-display text-5xl font-extrabold leading-[1.0] tracking-tighter text-text sm:text-6xl lg:text-7xl"
-      >
-        Hi, I'm{' '}
-        <span className="text-gold">{profile.name.split(' ')[0]}</span>.
-        <br />
-        I ship{' '}
-        <span className="text-gold">reliable code</span>.
-      </motion.h1>
+          <motion.div
+            initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+            animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.06 }}
+          >
+            <h1 className="font-display font-extrabold leading-[1.05] tracking-tighter text-text">
+              <span className="block text-4xl text-accent text-glow sm:text-5xl">
+                Diepreye
+              </span>
+              <span className="block text-3xl sm:text-4xl lg:text-[2.75rem]">
+                Charles-Daniel
+              </span>
+            </h1>
+            <div className="mt-3 font-mono text-sm text-textMuted">
+              <span className="text-accent">$</span> whoami --role
+              <br />
+              <span className="text-text">
+                {profile.role}
+              </span>
+            </div>
+            <div className="accent-rule" />
+          </motion.div>
 
-      <motion.p
-        initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-        animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.2 }}
-        className="max-w-2xl text-base leading-relaxed text-textMuted sm:text-lg"
-      >
-        {profile.pitch}
-      </motion.p>
+          <motion.p
+            initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+            animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.12 }}
+            className="max-w-xl text-sm leading-relaxed text-textMuted sm:text-base"
+          >
+            {profile.pitch}
+          </motion.p>
 
-      <motion.div
-        initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-        animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.3 }}
-        className="flex flex-wrap items-center gap-3"
-      >
-        <a href="#projects" className="btn-primary">
-          See my work →
-        </a>
-        <a href="#contact" className="btn-ghost">
-          Get in touch
-        </a>
-      </motion.div>
+          <motion.div
+            initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+            animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.18 }}
+            className="flex flex-wrap items-center gap-3"
+          >
+            <a href="#projects" className="btn-primary">
+              ls ./projects
+            </a>
+            <a href="#contact" className="btn-ghost">
+              contact
+            </a>
+          </motion.div>
+        </div>
+
+        {/* The live shell */}
+        <motion.div
+          initial={reducedMotion ? false : { opacity: 0, y: 14 }}
+          animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.1 }}
+        >
+          <HeroTerminal />
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <span className="font-mono text-[10px] uppercase tracking-wide2 text-textSubtle">
+              try:
+            </span>
+            {['help', 'ls', 'cat nexstepper', 'whoami', 'contact'].map((c) => (
+              <span key={c} className="cmd-chip">
+                {c}
+              </span>
+            ))}
+          </div>
+        </motion.div>
+      </div>
     </section>
   );
 };
 
 /* ============================================================
-   About — the longer "who I am" + quick facts
+   About — `cat about.txt`
    ============================================================ */
 const About: React.FC = () => {
   const reducedMotion = useReducedMotion();
+
   return (
     <motion.section
-      id="about"
       className="section-shell"
       initial={false}
       whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.05 }}
-      transition={{ duration: 0.5 }}
+      transition={{ duration: 0.4 }}
     >
-      <div>
-        <div className="eyebrow-cmd">
-          <span className="shell-prompt">~ $</span> <span className="text-text">cd</span>{' '}
-          <span className="text-gold">./about</span>
-        </div>
-        <h2 className="section-title mt-2">{profile.aboutShort.split('.')[0]}.</h2>
-        <div className="gold-rule" />
-      </div>
-
-      <div className="card-surface max-w-3xl">
-        <p className="text-base leading-relaxed text-text sm:text-lg whitespace-pre-line">
-          {profile.aboutLong}
-        </p>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="card-surface">
-          <div className="eyebrow-cmd">
-            <span className="shell-prompt-secondary">//</span>{' '}
-            <span className="text-textMuted">currently</span>
+      <Panel path="~/about" command="cat about.txt">
+        <div className="grid gap-8 lg:grid-cols-[1.35fr_1fr]">
+          <div className="space-y-5">
+            <h2 className="section-title">Backend, systems, and the boring parts that matter.</h2>
+            <div className="accent-rule" />
+            <p className="text-sm leading-relaxed text-accentSoft">{profile.aboutShort}</p>
+            <div className="space-y-4 text-sm leading-relaxed text-textMuted">
+              {profile.aboutLong.split('\n\n').map((para, i) => (
+                <p key={i}>{para}</p>
+              ))}
+            </div>
           </div>
-          <ul className="mt-3 space-y-1.5 font-mono text-sm text-text">
-            <li>
-              <span className="text-textMuted">📚 Reading:</span>{' '}
-              <span className="text-gold">Designing Data-Intensive Apps</span>{' '}
-              <span className="text-textMuted">(again)</span>
-            </li>
-            <li>
-              <span className="text-textMuted">🛠 Building:</span>{' '}
-              <span className="text-gold">Nexstepper</span>{' '}
-              <span className="text-textMuted">(nexstepper.com)</span>
-            </li>
-            <li>
-              <span className="text-textMuted">💼 Working:</span>{' '}
-              <span className="text-gold">Dayforce</span>{' '}
-              <span className="text-textMuted">(devops intern, remote)</span>
-            </li>
-            <li>
-              <span className="text-textMuted">🎮 Playing:</span>{' '}
-              <span className="text-gold">Apex Legends</span>
-            </li>
-            <li>
-              <span className="text-textMuted">📺 Watching:</span>{' '}
-              <span className="text-gold">One Piece</span>{' '}
-              <span className="text-textMuted">+ Jujutsu Kaisen</span>
-            </li>
-          </ul>
-        </div>
 
-        <div className="card-surface">
-          <div className="eyebrow-cmd">
-            <span className="shell-prompt-secondary">//</span>{' '}
-            <span className="text-textMuted">fun_facts</span>
-            <span className="text-textSubtle">.txt</span>
+          {/* Now */}
+          <div className="space-y-4">
+            <div className="font-mono text-[10px] uppercase tracking-wide2 text-textSubtle">
+              // currently
+            </div>
+            <ul className="space-y-2.5">
+              {profile.currently.map((row) => (
+                <li key={row.label} className="font-mono text-[13px]">
+                  <span className="text-accent">{row.label.padEnd(9)}</span>
+                  <span className="text-text">{row.value}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul className="mt-3 space-y-1.5 font-mono text-sm text-text">
-            <li>
-              🌶️ Nigerian. Lives in Edmonton. Eats a concerning amount of
-              protein.
-            </li>
-            <li>
-              ♟️ Online chess rating:{' '}
-              <span className="text-gold">~900</span> (still learning, still
-              losing)
-            </li>
-            <li>
-              📂 Has 3 "dotfiles" folders in <code>~/</code>, all empty
-            </li>
-            <li>
-              🎯 Long-term:{' '}
-              <span className="text-gold">
-                build cool stuff with cool people
-              </span>
-            </li>
-          </ul>
         </div>
-      </div>
+      </Panel>
     </motion.section>
   );
 };
 
 /* ============================================================
-   Projects — flagship first
+   Projects — `ls ./projects`
    ============================================================ */
 const Projects: React.FC = () => {
   const reducedMotion = useReducedMotion();
 
   return (
     <motion.section
-      id="projects"
       className="section-shell"
       initial={false}
       whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.05 }}
-      transition={{ duration: 0.5 }}
+      transition={{ duration: 0.4 }}
     >
-      <div>
-        <div className="eyebrow-cmd">
-          <span className="shell-prompt">~ $</span> <span className="text-text">ls</span>{' '}
-          <span className="text-gold">./projects</span>
-          <span className="text-textMuted"> --featured</span>
+      <Panel path="~/projects" command={`ls -la · ${projects.length} entries`}>
+        <div className="mb-6">
+          <h2 className="section-title">Things I built and shipped.</h2>
+          <div className="accent-rule" />
+          <p className="section-subtitle mt-4">
+            Production apps, systems-level work, and a few things I&apos;m proud of
+            even if they never made it past a hackathon.
+          </p>
         </div>
-        <h2 className="section-title mt-2">
-          The ones I'd point at in an interview.
-        </h2>
-        <div className="gold-rule" />
-        <p className="section-subtitle mt-4">
-          Production builds, shipped games, and a few things I'm proud of even
-          if they never made it past a hackathon.
-        </p>
-      </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        {projects.map((project, i) => (
-          <motion.article
-            key={project.id}
-            initial={false}
-            whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.05 }}
-            transition={{ duration: 0.4, delay: i * 0.05 }}
-            className={`card-surface group flex flex-col gap-4 transition hover:border-gold/40 ${
-              project.featured ? 'md:col-span-2' : ''
-            }`}
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="font-display text-xl font-bold text-text group-hover:text-gold">
-                    {project.title}
-                  </h3>
-                  {project.status && (
-                    <span className="pill-gold !text-[9px]">
-                      {project.status}
+        <div className="grid gap-4 md:grid-cols-2">
+          {projects.map((project, i) => (
+            <motion.article
+              key={project.id}
+              initial={false}
+              whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.05 }}
+              transition={{ duration: 0.35, delay: i * 0.04 }}
+              className={`proj-card group ${project.featured ? 'md:col-span-2' : ''}`}
+            >
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-[11px] text-textSubtle">
+                      ~/projects/{project.id}
                     </span>
-                  )}
+                    {project.status && (
+                      <span className="pill-accent !text-[9px]">{project.status}</span>
+                    )}
+                  </div>
+                  <h3 className="proj-title mt-1.5">{project.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-textMuted">
+                    {project.summary}
+                  </p>
                 </div>
-                <p className="mt-1.5 text-sm leading-relaxed text-textMuted">
-                  {project.summary}
-                </p>
               </div>
-            </div>
 
-            {project.whatIDid && project.whatIDid.length > 0 && (
-              <ul className="space-y-1 text-sm text-text">
-                {project.whatIDid.map((item, idx) => (
-                  <li key={idx} className="flex gap-2">
-                    <span className="text-gold">▸</span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
+              {project.whatIDid && project.whatIDid.length > 0 && (
+                <ul className="space-y-1.5 text-[13px] text-text">
+                  {project.whatIDid.map((item, idx) => (
+                    <li key={idx} className="flex gap-2">
+                      <span className="text-accent">▸</span>
+                      <span className="leading-relaxed">{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
 
-            <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-2">
-              {project.tags.map((tag) => (
-                <span key={tag} className="pill">
-                  {tag}
-                </span>
-              ))}
-            </div>
-
-            {project.links.length > 0 && (
-              <div className="flex flex-wrap items-center gap-3 border-t border-border pt-3">
-                {project.links.map((link) => (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="-m-1.5 inline-flex items-center gap-1 rounded-md p-2.5 font-mono text-xs uppercase tracking-wide2 text-gold transition hover:bg-gold/10 hover:text-goldSoft"
-                  >
-                    {link.label} <span aria-hidden>↗</span>
-                  </a>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {project.tags.map((tag) => (
+                  <span key={tag} className="pill">
+                    {tag}
+                  </span>
                 ))}
               </div>
-            )}
-          </motion.article>
-        ))}
-      </div>
+
+              {project.links.length > 0 && (
+                <div className="flex flex-wrap items-center gap-3 border-t border-border pt-3">
+                  {project.links.map((link) => (
+                    <a
+                      key={link.href}
+                      href={link.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="-m-1.5 inline-flex items-center gap-1 rounded p-2 font-mono text-[11px] uppercase tracking-wide2 text-accent transition hover:bg-accent/10 hover:text-accentSoft"
+                    >
+                      {link.label} <span aria-hidden>↗</span>
+                    </a>
+                  ))}
+                </div>
+              )}
+            </motion.article>
+          ))}
+        </div>
+      </Panel>
     </motion.section>
   );
 };
 
 /* ============================================================
-   Experience — timeline
+   Experience — `git log --author=diepreye`
    ============================================================ */
 const Experience: React.FC = () => {
   const reducedMotion = useReducedMotion();
 
   return (
     <motion.section
-      id="experience"
       className="section-shell"
       initial={false}
       whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.05 }}
-      transition={{ duration: 0.5 }}
+      transition={{ duration: 0.4 }}
     >
-      <div>
-        <div className="eyebrow-cmd">
-          <span className="shell-prompt">~ $</span> <span className="text-text">cat</span>{' '}
-          <span className="text-gold">./experience.log</span>
+      <Panel path="~/experience" command={`git log --author=diepreye · ${experiences.length} commits`}>
+        <div className="mb-6">
+          <h2 className="section-title">Where I&apos;ve worked.</h2>
+          <div className="accent-rule" />
+          <p className="section-subtitle mt-4">
+            Recency-weighted. Internships, co-ops, and leadership — with the
+            numbers left in.
+          </p>
         </div>
-        <h2 className="section-title mt-2">Where I've worked.</h2>
-        <div className="gold-rule" />
-        <p className="section-subtitle mt-4">
-          Internships + co-ops + leadership. Recency-weighted, with the boring
-          parts emphasized.
-        </p>
-      </div>
 
-      <div className="relative space-y-6 border-l border-border pl-6 sm:pl-8">
-        {experiences.map((exp, i) => (
-          <motion.div
-            key={i}
-            initial={false}
-            whileInView={reducedMotion ? undefined : { opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.05 }}
-            transition={{ duration: 0.4, delay: i * 0.05 }}
-            className="relative"
-          >
-            <div className="absolute -left-[33px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-bg bg-gold sm:-left-[41px]" />
-            <div className="card-surface">
-              <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="space-y-5">
+          {experiences.map((exp, i) => (
+            <motion.div
+              key={`${exp.company}-${exp.role}-${i}`}
+              initial={false}
+              whileInView={reducedMotion ? undefined : { opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.05 }}
+              transition={{ duration: 0.35, delay: i * 0.04 }}
+              className="log-row"
+            >
+              <span className="log-marker" aria-hidden="true" />
+              <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
                 <div>
-                  <div className="font-display text-lg font-bold text-text">
+                  <div className="font-display text-base font-bold text-text">
                     {exp.role}
                   </div>
-                  <div className="mt-0.5 font-mono text-sm text-gold">
+                  <div className="mt-0.5 font-mono text-[13px] text-accent">
                     {exp.company}
                   </div>
                 </div>
-                <div className="font-mono text-xs text-textMuted">
+                <div className="font-mono text-[11px] text-textSubtle">
                   {exp.period} · {exp.location}
                 </div>
               </div>
-              <p className="mt-2 text-sm text-textMuted">{exp.summary}</p>
+
+              <p className="mt-2 text-sm leading-relaxed text-textMuted">{exp.summary}</p>
+
               {exp.highlights.length > 0 && (
-                <ul className="mt-3 space-y-1.5 text-sm text-text">
+                <ul className="mt-3 space-y-1.5 text-[13px] leading-relaxed text-text">
                   {exp.highlights.map((h, idx) => (
                     <li key={idx} className="flex gap-2">
-                      <span className="text-gold">▸</span>
+                      <span className="text-accent">▸</span>
                       <span>{h}</span>
                     </li>
                   ))}
                 </ul>
               )}
-            </div>
-          </motion.div>
-        ))}
-      </div>
+
+              {exp.stack && exp.stack.length > 0 && (
+                <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                  {exp.stack.map((s) => (
+                    <span key={s} className="pill">
+                      {s}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </motion.div>
+          ))}
+        </div>
+      </Panel>
     </motion.section>
   );
 };
 
 /* ============================================================
-   Contact — clean, single card
+   Stack — `cat skills.txt` + language marquee
    ============================================================ */
-const Contact: React.FC = () => {
+const Stack: React.FC = () => {
   const reducedMotion = useReducedMotion();
+
   return (
     <motion.section
-      id="contact"
       className="section-shell"
       initial={false}
       whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.05 }}
-      transition={{ duration: 0.5 }}
+      transition={{ duration: 0.4 }}
     >
-      <div>
-        <div className="eyebrow-cmd">
-          <span className="shell-prompt">~ $</span> <span className="text-text">ping</span>{' '}
-          <span className="text-gold">diepreye@dev</span>
-        </div>
-        <h2 className="section-title mt-2">
-          Let's build something <span className="text-gold">cool</span>.
-        </h2>
-        <div className="gold-rule" />
-      </div>
-
-      <div className="card-surface grid gap-6 lg:grid-cols-[1.1fr_1fr]">
-        <div className="space-y-4">
-          <p className="text-base leading-relaxed text-text sm:text-lg">
-            Open to full-time SWE roles starting{' '}
-            <span className="text-gold">May 2027</span>, interesting co-op /
-            contract projects, and anime recommendations. (The last one
-            especially.)
-          </p>
-
-          <div className="flex flex-wrap gap-3 pt-2">
-            <a
-              href={`mailto:${profile.emailPersonal}`}
-              className="btn-primary"
-            >
-              {profile.emailPersonal}
-            </a>
-            <a
-              href={profile.resumeUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="btn-ghost"
-            >
-              Résumé <span aria-hidden>↗</span>
-            </a>
-          </div>
-
-          <p className="text-xs text-textMuted">
-            Or DM me on LinkedIn / GitHub. I respond faster than I commit, which
-            is saying something.
+      <Panel path="~/stack" command="cat skills.txt">
+        <div className="mb-6">
+          <h2 className="section-title">The tools I reach for.</h2>
+          <div className="accent-rule" />
+          <p className="section-subtitle mt-4">
+            Grouped by what they&apos;re for, not by how impressive they sound.
           </p>
         </div>
 
-        <div className="overflow-hidden rounded-lg border border-border bg-bg/60 p-5 font-mono text-sm">
-          <div className="mb-3 flex items-center justify-between border-b border-border pb-2 text-[10px] uppercase tracking-wide2 text-textMuted">
-            <span>// request.log</span>
-            <span className="text-gold">2XX OK</span>
+        <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+          {skillGroups.map((group) => (
+            <div key={group.title}>
+              <div className="font-mono text-[10px] uppercase tracking-wide2 text-accent">
+                {group.title}
+              </div>
+              <ul className="mt-2.5 space-y-1.5">
+                {group.items.map((item) => (
+                  <li key={item} className="font-mono text-[13px] text-textMuted">
+                    <span className="text-textSubtle">·</span> {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        <div className="tty-divider mt-10">
+          <span>ls ./languages --all</span>
+        </div>
+
+        <p className="mt-6 text-sm text-textMuted">
+          Every language I&apos;ve shipped something real in — from production
+          backend services to game scripts and OS-level code.
+        </p>
+
+        <div className="mt-4">
+          <LanguageMarquee />
+        </div>
+      </Panel>
+    </motion.section>
+  );
+};
+
+/* ============================================================
+   Repos — `gh repo list`
+   ============================================================ */
+const Repos: React.FC = () => {
+  const reducedMotion = useReducedMotion();
+
+  return (
+    <motion.section
+      className="section-shell"
+      initial={false}
+      whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.05 }}
+      transition={{ duration: 0.4 }}
+    >
+      <Panel path="~/github" command="gh repo list --limit 12">
+        <div className="mb-6">
+          <h2 className="section-title">Public repositories.</h2>
+          <div className="accent-rule" />
+          <p className="section-subtitle mt-4">
+            A slice of what&apos;s public — the ones that say something about
+            how I work.
+          </p>
+        </div>
+
+        <ul className="divide-y divide-border border-y border-border">
+          {repos.map((repo, i) => (
+            <motion.li
+              key={repo.name}
+              initial={false}
+              whileInView={reducedMotion ? undefined : { opacity: 1 }}
+              viewport={{ once: true, amount: 0.05 }}
+              transition={{ duration: 0.3, delay: i * 0.025 }}
+            >
+              <a
+                href={repo.href}
+                target="_blank"
+                rel="noreferrer"
+                className="group flex flex-wrap items-baseline gap-x-3 gap-y-1 px-1 py-3 transition hover:bg-accent/5"
+              >
+                <span className="font-mono text-[13px] text-accent group-hover:text-accentSoft">
+                  {repo.name}
+                </span>
+                <span className="font-mono text-[10px] uppercase tracking-wide2 text-textSubtle">
+                  {repo.lang}
+                </span>
+                <span className="font-mono text-[11px] text-textMuted">{repo.note}</span>
+                <span
+                  className="ml-auto hidden font-mono text-[11px] text-textSubtle transition group-hover:text-accent sm:inline"
+                  aria-hidden
+                >
+                  ↗
+                </span>
+              </a>
+            </motion.li>
+          ))}
+        </ul>
+      </Panel>
+    </motion.section>
+  );
+};
+
+/* ============================================================
+   Off-duty — anime marquee. Kept, because it's part of who
+   he is — but framed as a side channel, not the main act.
+   ============================================================ */
+const OffDuty: React.FC = () => {
+  const reducedMotion = useReducedMotion();
+
+  return (
+    <motion.section
+      className="section-shell"
+      initial={false}
+      whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.05 }}
+      transition={{ duration: 0.4 }}
+    >
+      <Panel path="~/watching" command="ls ./animes --watched">
+        <div className="mb-2">
+          <h2 className="section-title">Off-duty.</h2>
+          <div className="accent-rule" />
+          <p className="section-subtitle mt-4">
+            A small slice of the shelf. Drop me a rec — I&apos;m always looking
+            for the next thing.
+          </p>
+        </div>
+
+        <div className="mt-2">
+          <AnimeMarquee />
+        </div>
+
+        {reducedMotion && (
+          <p className="mt-4 font-mono text-[10px] uppercase tracking-wide2 text-textSubtle">
+            (animations paused — enable motion for the scrolling list)
+          </p>
+        )}
+      </Panel>
+    </motion.section>
+  );
+};
+
+/* ============================================================
+   Contact — `ping diepreye@dev`
+   ============================================================ */
+const Contact: React.FC = () => {
+  const reducedMotion = useReducedMotion();
+
+  return (
+    <motion.section
+      className="section-shell"
+      initial={false}
+      whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.05 }}
+      transition={{ duration: 0.4 }}
+    >
+      <Panel path="~/contact" command="ping diepreye@dev">
+        <div className="grid gap-8 lg:grid-cols-[1.05fr_1fr]">
+          <div>
+            <h2 className="section-title">
+              Let&apos;s build something <span className="text-accent">solid</span>.
+            </h2>
+            <div className="accent-rule" />
+            <p className="mt-4 text-sm leading-relaxed text-textMuted">
+              Open to full-time SWE roles starting{' '}
+              <span className="text-accent">May 2027</span>, interesting co-op
+              and contract work, and anime recommendations. (The last one
+              especially.)
+            </p>
+
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a href={`mailto:${profile.emailPersonal}`} className="btn-primary">
+                {profile.emailPersonal}
+              </a>
+              <a
+                href={profile.resumeUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="btn-ghost"
+              >
+                Résumé <span aria-hidden>↗</span>
+              </a>
+            </div>
+
+            <div className="mt-6 flex flex-wrap gap-x-2 gap-y-1">
+              {profile.socials.map((social) => (
+                <a
+                  key={social.href}
+                  href={social.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="-m-1 inline-flex items-center gap-1 rounded p-2 font-mono text-[11px] uppercase tracking-wide2 text-textMuted transition hover:text-accent"
+                >
+                  {social.label.replace('_', ' ')} <span aria-hidden>↗</span>
+                </a>
+              ))}
+            </div>
           </div>
-          <pre className="overflow-x-auto text-text leading-relaxed">{`GET /collaboration
+
+          {/* Terminal transcript */}
+          <div className="overflow-hidden rounded-lg border border-border bg-bg/60">
+            <div className="tty-window-header">
+              <span>// request.log</span>
+              <span className="text-accent">2XX OK</span>
+            </div>
+            <pre className="overflow-x-auto px-4 py-4 font-mono text-[12px] leading-relaxed text-text">{`GET /full-time-role
 → 200 OK
+→ starts: May 2027
+→ stack: C#/.NET, TypeScript, React
+
+POST /intro
+→ 202 Accepted
+→ (he reads it)
 
 GET /anime-recs
 → 200 OK
@@ -410,80 +568,71 @@ GET /anime-recs
     "Dungeon Meshi",
     "Bocchi the Rock!",
     "Mob Psycho 100"
-  ]
-
-POST /hire-diepreye
-→ 202 Accepted
-→ (he's reading it)`}</pre>
+  ]`}</pre>
+          </div>
         </div>
-      </div>
+      </Panel>
     </motion.section>
   );
 };
 
 /* ============================================================
-   Stats — infinite-scroll language + anime lists.
-
-   Two horizontal marquees replace the old RPG character sheet.
-   Languages first (the focus), then animes (the personality).
-   Both auto-scroll infinitely, pause on hover, and respect
-   prefers-reduced-motion.
+   Credentials — `cat honors.txt`
    ============================================================ */
-const Stats: React.FC = () => {
+const Credentials: React.FC = () => {
   const reducedMotion = useReducedMotion();
+
   return (
     <motion.section
-      id="stats"
       className="section-shell"
       initial={false}
+      whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.05 }}
+      transition={{ duration: 0.4 }}
     >
-      {/* Eyebrow */}
-      <div className="eyebrow-cmd">
-        <span className="shell-prompt">~ $</span> <span className="text-text">ls</span>{' '}
-        <span className="text-gold">./languages --all</span>
-      </div>
+      <Panel path="~/credentials" command="cat honors.txt">
+        <div className="mb-6">
+          <h2 className="section-title">Credentials and awards.</h2>
+          <div className="accent-rule" />
+          <p className="section-subtitle mt-4">
+            Scholarships, certifications, and the math competitions that got me
+            here.
+          </p>
+        </div>
 
-      <h2 className="section-title">
-        Every language I&apos;ve shipped something real in.
-      </h2>
-      <p className="section-subtitle">
-        From production backend services to game scripts and
-        OS-level code — these are the ones that earned their
-        place on the roster.
-      </p>
-
-      <div className="mt-2">
-        <LanguageMarquee />
-      </div>
-
-      <div className="tty-divider mt-12">
-        <span>now playing</span>
-      </div>
-
-      <div className="eyebrow-cmd">
-        <span className="shell-prompt">~ $</span> <span className="text-text">ls</span>{' '}
-        <span className="text-gold">./animes --watched</span>
-      </div>
-
-      <h2 className="section-title">
-        What I&apos;m watching when I&apos;m not shipping code.
-      </h2>
-      <p className="section-subtitle">
-        A small slice of the shelf. Drop me a rec — I&apos;m always
-        looking for the next thing.
-      </p>
-
-      <div className="mt-2">
-        <AnimeMarquee />
-      </div>
-
-      {/* If reduced motion is on, the marquees render static —
-          we still want to credit the source on hover. */}
-      {reducedMotion && (
-        <p className="font-mono text-[10px] uppercase tracking-wide2 text-textSubtle">
-          (animations paused — enable motion for the scrolling list)
-        </p>
-      )}
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {profile.credentials.map((cred, i) => (
+            <motion.li
+              key={cred.title}
+              initial={false}
+              whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.05 }}
+              transition={{ duration: 0.3, delay: i * 0.03 }}
+              className="rounded-lg border border-border bg-surface/50 p-4 transition hover:border-accent/40"
+            >
+              <div className="flex items-start gap-3">
+                <span className="mt-1 font-mono text-accent" aria-hidden>
+                  ◆
+                </span>
+                <div className="min-w-0">
+                  <div className="font-mono text-[13px] font-medium text-text">
+                    {cred.title}
+                  </div>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] text-textSubtle">
+                    <span>{cred.issuer}</span>
+                    {cred.detail && (
+                      <>
+                        <span aria-hidden>·</span>
+                        <span className="text-accent/80">{cred.detail}</span>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </motion.li>
+          ))}
+        </ul>
+      </Panel>
     </motion.section>
   );
 };
@@ -493,12 +642,15 @@ const Stats: React.FC = () => {
    ============================================================ */
 const Home: React.FC = () => {
   return (
-    <div>
+    <div className="relative z-10">
       <Hero />
       <About />
       <Projects />
       <Experience />
-      <Stats />
+      <Stack />
+      <Repos />
+      <Credentials />
+      <OffDuty />
       <Contact />
     </div>
   );

@@ -48,6 +48,9 @@ Thumbs.db
 # ===============================
 coverage/
 
+# Local QA artifacts (screenshots, audit scripts) — not part of the site
+output/
+
 # Vite/tsc -b build outputs
 vite.config.d.ts
 vite.config.js

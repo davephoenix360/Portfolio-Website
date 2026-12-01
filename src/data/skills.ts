@@ -6,21 +6,22 @@ export type SkillGroup = {
 export const skillGroups: SkillGroup[] = [
   {
     title: 'Languages',
-    items: ['TypeScript', 'JavaScript', 'Python', 'C#', 'SQL', 'C', 'Bash', 'Java'],
+    items: ['TypeScript', 'JavaScript', 'Python', 'C#', 'C', 'SQL', 'Bash', 'Rust', 'Java'],
   },
 
   {
     title: 'Backend & Systems',
     items: [
       'ASP.NET Core',
+      '.NET',
       'Node.js',
       'REST API design',
       'PostgreSQL',
       'Microsoft SQL Server',
       'MySQL',
-      'SQLite',
       'Linux',
       'Concurrency & synchronization',
+      'Operating systems',
     ],
   },
 
@@ -39,13 +40,22 @@ export const skillGroups: SkillGroup[] = [
 
   {
     title: 'Frontend & Mobile',
-    items: ['React', 'Next.js', 'Tailwind CSS', 'Material UI', 'Android (Java)', 'Unity'],
+    items: [
+      'React',
+      'Next.js',
+      'TypeScript',
+      'Tailwind CSS',
+      'Android (Java)',
+      'Unity',
+      'C#',
+    ],
   },
 
   {
     title: 'Cloud, DevOps & Tooling',
     items: [
       'AWS',
+      'AWS Lambda',
       'Google Cloud',
       'Firebase (Firestore, Storage)',
       'Docker',
@@ -53,6 +63,7 @@ export const skillGroups: SkillGroup[] = [
       'GitHub Actions',
       'CI/CD pipelines',
       'Vercel',
+      'Linux',
     ],
   },
 
@@ -63,6 +74,7 @@ export const skillGroups: SkillGroup[] = [
       'Integration testing',
       'Espresso',
       'JUnit',
+      'Selenium',
       'Test automation',
     ],
   },
@@ -74,14 +86,14 @@ export const skillGroups: SkillGroup[] = [
    ============================================================ */
 export const languages: string[] = [
   'TypeScript',
-  'JavaScript',
-  'Python',
   'C#',
-  'SQL',
   'C',
-  'C++',
-  'Java',
+  'Python',
+  'JavaScript',
+  'SQL',
   'Bash',
+  'Rust',
+  'Java',
   'HTML / CSS',
   'MaxScript',
 ];

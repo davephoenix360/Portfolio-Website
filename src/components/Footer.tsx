@@ -9,24 +9,24 @@ const Footer: React.FC = () => {
             © {new Date().getFullYear()} {profile.name}
           </div>
           <div className="font-mono text-xs text-textMuted">
-            {profile.location} ·{' '}
+            <span className="text-accent">~</span> {profile.location} ·{' '}
             <a
               href={`mailto:${profile.emailPersonal}`}
-              className="text-gold transition hover:text-goldSoft"
+              className="-my-2 inline-flex items-center rounded py-2 text-accent transition hover:text-accentSoft"
             >
               {profile.emailPersonal}
             </a>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-1">
           {profile.socials.map((social) => (
             <a
               key={social.href}
               href={social.href}
               target="_blank"
               rel="noreferrer"
-              className="font-mono text-xs uppercase tracking-wide2 text-textMuted transition hover:text-gold"
+              className="-m-1 inline-flex items-center gap-1 rounded p-2 font-mono text-xs uppercase tracking-wide2 text-textMuted transition hover:text-accent"
             >
               {social.label.replace('_', ' ')} <span aria-hidden>↗</span>
             </a>

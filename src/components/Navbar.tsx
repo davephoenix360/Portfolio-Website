@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react';
 import { profile } from '../data/profile';
 
+/* ============================================================
+   Navbar — a path bar. Each link is a directory you can enter.
+   ============================================================ */
+
 const links = [
-  { href: '#about', cmd: 'cd about', label: 'About' },
-  { href: '#projects', cmd: 'cd projects', label: 'Projects' },
-  { href: '#experience', cmd: 'cd experience', label: 'Experience' },
-  { href: '#stats', cmd: 'cd stats', label: 'Stats' },
-  { href: '#contact', cmd: 'cd contact', label: 'Contact' },
+  { href: '#about', cmd: 'about' },
+  { href: '#projects', cmd: 'projects' },
+  { href: '#experience', cmd: 'experience' },
+  { href: '#stack', cmd: 'stack' },
+  { href: '#contact', cmd: 'contact' },
 ];
 
 const Navbar: React.FC = () => {
@@ -50,9 +54,9 @@ const Navbar: React.FC = () => {
 
   return (
     <header
-      className={`sticky top-[28px] z-30 transition-all duration-300 ${
+      className={`sticky top-[26px] z-30 transition-all duration-300 ${
         scrolled
-          ? 'border-b border-border bg-bg/80 backdrop-blur-md'
+          ? 'border-b border-border bg-bg/85 backdrop-blur-md'
           : 'border-b border-transparent bg-transparent'
       }`}
     >
@@ -60,29 +64,29 @@ const Navbar: React.FC = () => {
         <a
           href="#top"
           onClick={closeMenu}
-          className="flex shrink-0 items-center gap-2.5 font-mono text-sm"
+          className="flex shrink-0 items-center gap-2.5 rounded p-1 font-mono text-sm"
         >
-          <span className="flex h-7 w-7 items-center justify-center rounded-md border border-gold/40 bg-gold/10 font-bold text-gold">
+          <span className="flex h-7 w-7 items-center justify-center rounded border border-accent/40 bg-accent/10 font-bold text-accent">
             D
           </span>
           <span className="hidden text-text sm:inline">
-            <span className="text-gold">~</span>
+            <span className="text-accent">~</span>
             <span className="mx-1 text-textSubtle">$</span>
             <span className="font-bold">cd</span>
-            <span className="text-textMuted">~/{profile.name.split(' ')[0].toLowerCase()}</span>
+            <span className="text-textMuted">~/{profile.preferredName.toLowerCase()}</span>
           </span>
         </a>
 
-        {/* Desktop nav — the 5 section links + résumé fit comfortably at sm+. */}
-        <ul className="hidden items-center gap-2 font-mono md:flex">
+        {/* Desktop nav — the 5 section links + résumé fit comfortably at md+. */}
+        <ul className="hidden items-center gap-1 font-mono md:flex">
           {links.map((link) => (
             <li key={link.href}>
               <a
                 href={link.href}
-                className="rounded-md px-3 py-2 text-xs text-textMuted transition hover:text-gold"
+                className="rounded px-3 py-2 text-xs text-textMuted transition hover:text-accent"
               >
-                <span className="text-gold">$</span>
-                <span className="ml-1">{link.cmd.replace('cd ', '')}</span>
+                <span className="text-accent">$</span>
+                <span className="ml-1">{link.cmd}</span>
               </a>
             </li>
           ))}
@@ -91,9 +95,9 @@ const Navbar: React.FC = () => {
               href={profile.resumeUrl}
               target="_blank"
               rel="noreferrer"
-              className="ml-1 inline-flex items-center gap-1.5 rounded-md border border-gold/40 bg-gold/5 px-3 py-2 text-xs uppercase tracking-wide2 text-gold transition hover:bg-gold/10"
+              className="ml-1 inline-flex items-center gap-1.5 rounded border border-accent/40 bg-accent/5 px-3 py-2 text-xs uppercase tracking-wide2 text-accent transition hover:bg-accent/10"
             >
-              open résumé
+              resume
               <span aria-hidden>↗</span>
             </a>
           </li>
@@ -105,9 +109,9 @@ const Navbar: React.FC = () => {
             href={profile.resumeUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 rounded-md border border-gold/40 bg-gold/5 px-2.5 py-2 font-mono text-xs uppercase tracking-wide2 text-gold transition hover:bg-gold/10"
+            className="inline-flex items-center gap-1 rounded border border-accent/40 bg-accent/5 px-2.5 py-2 font-mono text-xs uppercase tracking-wide2 text-accent transition hover:bg-accent/10"
           >
-            résumé
+            resume
             <span aria-hidden>↗</span>
           </a>
           <button
@@ -116,7 +120,7 @@ const Navbar: React.FC = () => {
             aria-expanded={menuOpen}
             aria-controls="mobile-nav"
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            className="tty-launcher flex h-9 w-9 items-center justify-center rounded-md border border-border bg-surface/60 font-mono text-sm text-gold transition hover:border-gold/60"
+            className="flex h-9 w-9 items-center justify-center rounded border border-border bg-surface/60 font-mono text-sm text-accent transition hover:border-accent/60"
           >
             <span aria-hidden>{menuOpen ? '×' : '≡'}</span>
           </button>
@@ -125,20 +129,17 @@ const Navbar: React.FC = () => {
 
       {/* Mobile sheet — absolutely positioned dropdown under the bar. */}
       {menuOpen && (
-        <div
-          id="mobile-nav"
-          className="border-b border-border bg-bg/95 backdrop-blur-md md:hidden"
-        >
+        <div id="mobile-nav" className="border-b border-border bg-bg/95 backdrop-blur-md md:hidden">
           <ul className="mx-auto flex w-full max-w-5xl flex-col px-2 pb-3 font-mono">
             {links.map((link) => (
               <li key={link.href}>
                 <a
                   href={link.href}
                   onClick={closeMenu}
-                  className="flex items-center gap-2 rounded-md px-3 py-3 text-sm text-textMuted transition hover:bg-surface/60 hover:text-gold"
+                  className="flex items-center gap-2 rounded px-3 py-3 text-sm text-textMuted transition hover:bg-surface/60 hover:text-accent"
                 >
-                  <span className="text-gold">$</span>
-                  <span>{link.cmd.replace('cd ', '')}</span>
+                  <span className="text-accent">$</span>
+                  <span>{link.cmd}</span>
                   <span aria-hidden className="ml-auto text-textSubtle">
                     →
                   </span>
